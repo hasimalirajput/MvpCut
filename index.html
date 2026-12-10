@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MVP Cut</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: #273145;
+      --text: #f3f6fc;
+      --muted: #9aa6bd;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= HOME SCREEN ================= */
+    .home-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 18px 28px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.16), transparent 55%);
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-copy {
+      margin-top: 32px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 28px 0;
+    }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 168px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .action-card:active {
+      transform: scale(0.98);
+    }
+
+    .action-card.primary {
+      background: linear-gradient(160deg, rgba(59, 130, 246, 0.22), var(--surface));
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    .action-card.secondary {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.16), var(--surface));
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 18px 0 4px;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .caption-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: none;
+    }
+
+    .caption-box.open {
+      display: block;
+    }
+
+    .caption-preview {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 12px 0;
+      min-height: 58px;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.green {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #062118;
+    }
+
+    .btn.blue {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .home-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* ================= EDITOR SCREEN ================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .app-mini-name {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.export {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #052017;
+    }
+
+    .stage-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 250px;
+      height: 444px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1a1014;
+      border: 2px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .canvas-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #2a1218 0%, #12151e 100%);
+    }
+
+    .canvas-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .canvas-media.visible {
+      display: block;
+    }
+
+    .safe-box {
+      position: relative;
+      z-index: 2;
+      margin: 78px 34px 72px 14px;
+      height: calc(100% - 150px);
+      border: 2px dashed rgba(52, 211, 153, 0.85);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      background: rgba(10, 15, 28, 0.35);
+    }
+
+    .caption-overlay {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .safe-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.75);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .guide-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .guide-layer.hidden {
+      display: none;
+    }
+
+    .danger-top,
+    .danger-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-align: center;
+      padding: 5px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(239, 68, 68, 0.38),
+        rgba(239, 68, 68, 0.38) 8px,
+        rgba(127, 29, 29, 0.38) 8px,
+        rgba(127, 29, 29, 0.38) 16px
+      );
+      color: #fecaca;
+    }
+
+    .danger-top {
+      top: 0;
+    }
+
+    .danger-bottom {
+      bottom: 0;
+    }
+
+    .side-ui {
+      position: absolute;
+      right: 6px;
+      top: 38%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 10px;
+      color: #fecaca;
+      text-align: center;
+    }
+
+    .tool-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: none;
+    }
+
+    .tool-panel.open {
+      display: block;
+    }
+
+    .tool-panel input[type="text"],
+    .tool-panel select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .bottom-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-2);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .tab-btn span {
+      font-size: 10px;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden File Input -->
+  <input id="fileInput" type="file" accept="image/*,video/*" hidden />
+
+  <!-- ================= HOME SCREEN ================= -->
+  <section id="homeScreen" class="screen active">
+    <div class="home-wrap">
+      <div>
+        <div class="brand-top">
+          <div class="brand-title">MVP Cut</div>
+          <div class="brand-badge">Creator Studio</div>
+        </div>
+
+        <div class="hero-copy">
+          <h1>Kya banana hai aaj?</h1>
+          <p>File upload karke editing shuru karein ya turant caption/shayari generate karein.</p>
+        </div>
+
+        <div class="action-grid">
+          <button id="uploadCardBtn" class="action-card primary" type="button">
+            <div class="card-icon">📁</div>
+            <div>
+              <div class="card-title">Upload File</div>
+              <div class="card-sub">Photo ya clip chunein aur editor kholein</div>
+            </div>
+          </button>
+
+          <button id="captionCardBtn" class="action-card secondary" type="button">
+            <div class="card-icon">✨</div>
+            <div>
+              <div class="card-title">Generate Caption</div>
+              <div class="card-sub">Ready lines banayein aur editor mein bhejein</div>
+            </div>
+          </button>
+        </div>
+
+        <div id="homeCaptionBox" class="caption-box">
+          <div style="font-weight:700; font-size:14px;">Caption Generator</div>
+          <div id="homeCaptionText" class="caption-preview">
+            Some feelings don't need words ✨
+          </div>
+          <div class="row-btns">
+            <button id="genCaptionBtn" class="btn green" type="button">New Caption</button>
+            <button id="useInEditorBtn" class="btn blue" type="button">Use in Editor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-footer">
+        <button id="openBlankEditorBtn" class="link-btn" type="button">
+          Open Studio Directly →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EDITOR SCREEN ================= -->
+  <section id="editorScreen" class="screen">
+    <header class="topbar">
+      <div class="top-left">
+        <button id="backHomeBtn" class="pill-btn" type="button">← Home</button>
+        <div class="app-mini-name">MVP Cut</div>
+      </div>
+      <div class="top-actions">
+        <button id="toggleGuidesBtn" class="pill-btn" type="button">Guides</button>
+        <button id="exportBtn" class="pill-btn export" type="button">Export PNG</button>
+      </div>
+    </header>
+
+    <main class="stage-area">
+      <div id="canvasBox" class="canvas-frame">
+        <div id="canvasBg" class="canvas-bg"></div>
+        <img id="previewImg" class="canvas-media" alt="Selected media" />
+        <video id="previewVid" class="canvas-media" playsinline loop muted></video>
+
+        <div id="guideLayer" class="guide-layer">
+          <div class="danger-top">TOP BAR DANGER</div>
+          <div class="side-ui">
+            <div>♥<br/>Like</div>
+            <div>💬<br/>Chat</div>
+            <div>➤<br/>Share</div>
+          </div>
+          <div class="danger-bottom">BOTTOM CAPTION &amp; AUDIO DANGER</div>
+        </div>
+
+        <div class="safe-box">
+          <div id="editorCaptionText" class="caption-overlay">
+            Some feelings don't need words ✨
+          </div>
+          <div class="safe-tag">✓ Safe Zone</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Active Tool Panel -->
+    <div id="toolPanel" class="tool-panel">
+      <div id="panelContent"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-tabs">
+      <button class="tab-btn active" data-tab="layout" type="button">
+        Layout<span>Sizes</span>
+      </button>
+      <button class="tab-btn" data-tab="media" type="button">
+        Media<span>File &amp; FX</span>
+      </button>
+      <button class="tab-btn" data-tab="caption" type="button">
+        Caption<span>Text</span>
+      </button>
+      <button class="tab-btn" data-tab="bg" type="button">
+        BG<span>Theme</span>
+      </button>
+      <button class="tab-btn" data-tab="frame" type="button">
+        Frame<span>Border</span>
+      </button>
+    </nav>
+  </section>
+
+  <script>
+    const SAMPLE_CAPTIONS = [
+      "Some feelings don't need words ✨",
+      "Khamoshi bhi kabhi bahut kuch keh jaati hai.",
+      "Raat, baarish aur adhoori baatein 🌙",
+      "Har kahani ka lafzon mein hona zaroori nahi.",
+      "Dil se nikli baat seedha dil tak jaati hai."
+    ];
+
+    const BG_THEMES = {
+      dark: "linear-gradient(180deg, #2a1218 0%, #12151e 100%)",
+      midnight: "linear-gradient(180deg, #0f172a 0%, #020617 100%)",
+      sunset: "linear-gradient(180deg, #4c1d95 0%, #1e1b4b 100%)"
+    };
+
+    const homeScreen = document.getElementById("homeScreen");
+    const editorScreen = document.getElementById("editorScreen");
+    const fileInput = document.getElementById("fileInput");
+    const homeCaptionBox = document.getElementById("homeCaptionBox");
+    const homeCaptionText = document.getElementById("homeCaptionText");
+    const editorCaptionText = document.getElementById("editorCaptionText");
+    const previewImg = document.getElementById("previewImg");
+    const previewVid = document.getElementById("previewVid");
+    const guideLayer = document.getElementById("guideLayer");
+    const canvasBox = document.getElementById("canvasBox");
+    const canvasBg = document.getElementById("canvasBg");
+    const toolPanel = document.getElementById("toolPanel");
+    const panelContent = document.getElementById("panelContent");
+
+    let activeCaption = SAMPLE_CAPTIONS[0];
+    let captionIdx = 0;
+
+    function showScreen(target) {
+      homeScreen.classList.toggle("active", target === "home");
+      editorScreen.classList.toggle("active", target === "editor");
+    }
+
+    function syncCaptions(text) {
+      activeCaption = text;
+      homeCaptionText.textContent = text;
+      editorCaptionText.textContent = text;
+    }
+
+    // Home actions
+    document.getElementById("uploadCardBtn").addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+
+      previewImg.classList.remove("visible");
+      previewVid.classList.remove("visible");
+
+      if (file.type.startsWith("video/")) {
+        previewVid.src = url;
+        previewVid.classList.add("visible");
+        previewVid.play().catch(() => {});
+      } else {
+        previewImg.src = url;
+        previewImg.classList.add("visible");
+      }
+
+      showScreen("editor");
+      openTool("media");
+    });
+
+    document.getElementById("captionCardBtn").addEventListener("click", () => {
+      homeCaptionBox.classList.toggle("open");
+    });
+
+    document.getElementById("genCaptionBtn").addEventListener("click", () => {
+      captionIdx = (captionIdx + 1) % SAMPLE_CAPTIONS.length;
+      syncCaptions(SAMPLE_CAPTIONS[captionIdx]);
+    });
+
+    document.getElementById("useInEditorBtn").addEventListener("click", () => {
+      syncCaptions(homeCaptionText.textContent.trim() || activeCaption);
+      showScreen("editor");
+      openTool("caption");
+    });
+
+    document.getElementById("openBlankEditorBtn").addEventListener("click", () => {
+      showScreen("editor");
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      showScreen("home");
+    });
+
+    document.getElementById("toggleGuidesBtn").addEventListener("click", () => {
+      guideLayer.classList.toggle("hidden");
+    });
+
+    // Editor bottom tabs
+    function openTool(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      toolPanel.classList.add("open");
+
+      if (tab === "caption") {
+        panelContent.innerHTML = `
+          <input id="customCaptionInput" type="text" value="${activeCaption.replace(/"/g, "&quot;")}" placeholder="Caption likhein..." />
+          <div class="row-btns">
+            <button id="applyCaptionBtn" class="btn green" type="button">Apply</button>
+            <button id="shuffleCaptionBtn" class="btn" type="button">Random Line</button>
+          </div>
+        `;
+        document.getElementById("applyCaptionBtn").onclick = () => {
+          const val = document.getElementById("customCaptionInput").value.trim();
+          if (val) syncCaptions(val);
+        };
+        document.getElementById("shuffleCaptionBtn").onclick = () => {
+          captionIdx = (captionIdx + 1) % SAMPLE_CAPTIONS.length;
+          syncCaptions(SAMPLE_CAPTIONS[captionIdx]);
+          document.getElementById("customCaptionInput").value = activeCaption;
+        };
+      } else if (tab === "media") {
+        panelContent.innerHTML = `
+          <div class="row-btns">
+            <button id="reuploadBtn" class="btn blue" type="button">Change File</button>
+            <button id="clearMediaBtn" class="btn" type="button">Remove Media</button>
+          </div>
+        `;
+        document.getElementById("reuploadBtn").onclick = () => fileInput.click();
+        document.getElementById("clearMediaBtn").onclick = () => {
+          previewImg.classList.remove("visible");
+          previewVid.classList.remove("visible");
+        };
+      } else if (tab === "bg") {
+        panelContent.innerHTML = `
+          <div class="row-btns">
+            <button class="btn" onclick="setBg('dark')" type="button">Crimson Dark</button>
+            <button class="btn" onclick="setBg('midnight')" type="button">Midnight</button>
+            <button class="btn" onclick="setBg('sunset')" type="button">Violet Night</button>
+          </div>
+        `;
+      } else if (tab === "frame") {
+        panelContent.innerHTML = `
+          <div class="row-btns">
+            <button class="btn" onclick="setBorder('2px solid #273145')" type="button">Normal</button>
+            <button class="btn" onclick="setBorder('2px solid #10b981')" type="button">Emerald</button>
+            <button class="btn" onclick="setBorder('2px solid #f59e0b')" type="button">Gold</button>
+          </div>
+        `;
+      } else {
+        panelContent.innerHTML = `
+          <div class="row-btns">
+            <button class="btn" onclick="setRatio(250, 444)" type="button">9:16 Reel</button>
+            <button class="btn" onclick="setRatio(260, 325)" type="button">4:5 Portrait</button>
+            <button class="btn" onclick="setRatio(250, 250)" type="button">1:1 Square</button>
+          </div>
+        `;
+      }
+    }
+
+    window.setBg = (key) => {
+      canvasBg.style.background = BG_THEMES[key] || BG_THEMES.dark;
+    };
+
+    window.setBorder = (val) => {
+      canvasBox.style.border = val;
+    };
+
+    window.setRatio = (w, h) => {
+      canvasBox.style.width = w + "px";
+      canvasBox.style.height = h + "px";
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openTool(btn.dataset.tab));
+    });
+
+    // Simple canvas snapshot export
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const c = document.createElement("canvas");
+      c.width = 1080;
+      c.height = 1920;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0, "#1e293b");
+      grad.addColorStop(1, "#090d16");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      if (previewImg.classList.contains("visible") && previewImg.complete) {
+        ctx.drawImage(previewImg, 90, 360, 900, 1200);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 46px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(activeCaption, c.width / 2, 240);
+
+      const link = document.createElement("a");
+      link.download = "mvp-cut-export.png";
+      link.href = c.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
